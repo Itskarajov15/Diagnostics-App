@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:CarApp.ViewModels"
+             x:Class="CarApp.MainPage"
+             x:DataType="viewmodels:MainViewModel"
+             Title="OBD Record &amp; Replay">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <!-- Mode Selection -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Transport Mode" FontAttributes="Bold" FontSize="18" />
+
+                    <HorizontalStackLayout Spacing="10">
+                        <RadioButton Content="Real"
+                                     IsChecked="{Binding IsRealMode}"
+                                     GroupName="TransportMode" />
+                        <RadioButton Content="Recording"
+                                     IsChecked="{Binding IsRecordingMode}"
+                                     GroupName="TransportMode" />
+                        <RadioButton Content="Replay"
+                                     IsChecked="{Binding IsReplayMode}"
+                                     GroupName="TransportMode" />
+                    </HorizontalStackLayout>
+
+                    <Button Text="Apply Mode"
+                            Command="{Binding ApplyModeCommand}"
+                            BackgroundColor="{StaticResource Primary}" />
+
+                    <Label Text="{Binding CurrentModeText}"
+                           FontSize="14"
+                           TextColor="{StaticResource Gray600}" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Recording Controls -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15"
+                   IsVisible="{Binding IsRecordingMode}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Recording Controls" FontAttributes="Bold" FontSize="18" />
+                    <Button Text="Clear Recording"
+                            Command="{Binding ClearRecordingCommand}"
+                            BackgroundColor="OrangeRed" />
+                    <Label Text="{Binding RecordingFilePath}"
+                           FontSize="12"
+                           TextColor="{StaticResource Gray600}" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- OBD Commands -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Send OBD Command" FontAttributes="Bold" FontSize="18" />
+
+                    <Entry Placeholder="Enter command (e.g., 010C, ATZ)"
+                           Text="{Binding CommandText}"
+                           FontFamily="Consolas" />
+
+                    <Button Text="Send Command"
+                            Command="{Binding SendCommandCommand}"
+                            IsEnabled="{Binding IsNotBusy}" />
+
+                    <Label Text="Response:" FontAttributes="Bold" />
+                    <Frame BackgroundColor="Black" Padding="10">
+                        <Label Text="{Binding ResponseText}"
+                               TextColor="LimeGreen"
+                               FontFamily="Consolas"
+                               FontSize="16" />
+                    </Frame>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Quick Commands -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Quick Commands" FontAttributes="Bold" FontSize="18" />
+
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                        <Button Text="ATZ (Reset)"
+                                Command="{Binding QuickCommandCommand}"
+                                CommandParameter="ATZ"
+                                Margin="5" />
+                        <Button Text="010C (RPM)"
+                                Command="{Binding QuickCommandCommand}"
+                                CommandParameter="010C"
+                                Margin="5" />
+                        <Button Text="010D (Speed)"
+                                Command="{Binding QuickCommandCommand}"
+                                CommandParameter="010D"
+                                Margin="5" />
+                        <Button Text="0105 (Coolant)"
+                                Command="{Binding QuickCommandCommand}"
+                                CommandParameter="0105"
+                                Margin="5" />
+                        <Button Text="010F (Intake)"
+                                Command="{Binding QuickCommandCommand}"
+                                CommandParameter="010F"
+                                Margin="5" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Polling Demo -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Polling Demo (RPM)" FontAttributes="Bold" FontSize="18" />
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="Start Polling"
+                                Command="{Binding StartPollingCommand}"
+                                IsEnabled="{Binding IsNotPolling}" />
+                        <Button Text="Stop Polling"
+                                Command="{Binding StopPollingCommand}"
+                                IsEnabled="{Binding IsPolling}" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="{Binding RpmDisplayText}"
+                           FontSize="48"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="RPM"
+                           FontSize="18"
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource Gray600}" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Log Output -->
+            <Frame BackgroundColor="{StaticResource Gray100}" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <HorizontalStackLayout>
+                        <Label Text="Command Log" FontAttributes="Bold" FontSize="18" HorizontalOptions="StartAndExpand" />
+                        <Button Text="Clear" Command="{Binding ClearLogCommand}" HeightRequest="30" />
+                    </HorizontalStackLayout>
+
+                    <Frame BackgroundColor="Black" Padding="10" HeightRequest="200">
+                        <ScrollView>
+                            <Label Text="{Binding LogText}"
+                                   TextColor="White"
+                                   FontFamily="Consolas"
+                                   FontSize="12" />
+                        </ScrollView>
+                    </Frame>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

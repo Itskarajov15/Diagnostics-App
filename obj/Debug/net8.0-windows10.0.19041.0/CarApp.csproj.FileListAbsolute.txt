@@ -1,0 +1,4 @@
+C:\Users\karajov15\Github\CarApp\obj\Debug\net8.0-windows10.0.19041.0\CarApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\karajov15\Github\CarApp\obj\Debug\net8.0-windows10.0.19041.0\CarApp.AssemblyInfoInputs.cache
+C:\Users\karajov15\Github\CarApp\obj\Debug\net8.0-windows10.0.19041.0\CarApp.AssemblyInfo.cs
+C:\Users\karajov15\Github\CarApp\obj\Debug\net8.0-windows10.0.19041.0\CarApp.csproj.CoreCompileInputs.cache

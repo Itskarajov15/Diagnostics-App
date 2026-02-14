@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CarApp</name>
+    </assembly>
+    <members>
+        <member name="T:CarApp.Obd.IBleObdClient">
+            <summary>
+            Interface representing the existing BLE transport layer.
+            Implement this to wrap your actual BLE communication code.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.IBleObdClient.SendAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Sends a raw command over BLE and returns the response.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.IObdTransport">
+            <summary>
+            Abstraction for OBD-II communication transport.
+            Enables switching between real hardware, recording, and replay modes.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.IObdTransport.SendCommandAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Sends an OBD command and returns the response.
+            </summary>
+            <param name="command">OBD command (e.g., "010C", "ATZ")</param>
+            <param name="ct">Cancellation token</param>
+            <returns>Raw response string from the adapter</returns>
+        </member>
+        <member name="T:CarApp.Obd.ObdLogEntry">
+            <summary>
+            Represents a single recorded OBD command/response pair.
+            Used for JSON Lines serialization in recording and replay.
+            </summary>
+        </member>
+        <member name="P:CarApp.Obd.ObdLogEntry.Timestamp">
+            <summary>
+            ISO 8601 timestamp when the command was sent.
+            </summary>
+        </member>
+        <member name="P:CarApp.Obd.ObdLogEntry.Command">
+            <summary>
+            Normalized command (trimmed, uppercase).
+            </summary>
+        </member>
+        <member name="P:CarApp.Obd.ObdLogEntry.Response">
+            <summary>
+            Cleaned response (no control characters).
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.ObdNormalizer">
+            <summary>
+            Provides normalization utilities for OBD commands and responses.
+            Ensures consistent formatting across all transport implementations.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ObdNormalizer.NormalizeCommand(System.String)">
+            <summary>
+            Normalizes an OBD command: trims whitespace and converts to uppercase.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ObdNormalizer.CleanResponse(System.String)">
+            <summary>
+            Cleans an OBD response: removes carriage returns, newlines, and prompt characters.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.ObdServiceExtensions">
+            <summary>
+            Extension methods for configuring OBD transport services.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ObdServiceExtensions.AddObdTransport(Microsoft.Extensions.DependencyInjection.IServiceCollection,CarApp.Obd.ObdTransportMode,System.String)">
+            <summary>
+            Adds OBD transport services to the dependency injection container.
+            </summary>
+            <param name="services">Service collection</param>
+            <param name="mode">Operating mode for the transport</param>
+            <param name="logFilePath">Optional custom path for recording/replay file</param>
+        </member>
+        <member name="M:CarApp.Obd.ObdServiceExtensions.AddObdTransport(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Func{System.IServiceProvider,CarApp.Obd.ObdTransportMode},System.String)">
+            <summary>
+            Adds OBD transport with mode determined at runtime via a factory.
+            Useful when mode is loaded from configuration or settings.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.ObdTransportMode">
+            <summary>
+            Defines the operating mode for OBD transport.
+            </summary>
+        </member>
+        <member name="F:CarApp.Obd.ObdTransportMode.Real">
+            <summary>
+            Use real BLE hardware - production mode.
+            </summary>
+        </member>
+        <member name="F:CarApp.Obd.ObdTransportMode.Recording">
+            <summary>
+            Use real hardware while recording all interactions.
+            </summary>
+        </member>
+        <member name="F:CarApp.Obd.ObdTransportMode.Replay">
+            <summary>
+            Replay previously recorded interactions - no hardware needed.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.RealObdTransport">
+            <summary>
+            Production transport that communicates with real OBD hardware via BLE.
+            Simply forwards commands to the underlying BLE client.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.RecordingObdTransport">
+             <summary>
+             Decorator that records all OBD commands and responses to a JSON Lines file.
+             Wraps another IObdTransport, forwarding commands while logging interactions.
+            
+             Uses decorator pattern to add recording capability without modifying existing transports.
+             Thread-safe file writes using SemaphoreSlim.
+             </summary>
+        </member>
+        <member name="P:CarApp.Obd.RecordingObdTransport.LogFilePath">
+            <summary>
+            Path to the recording file.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.RecordingObdTransport.ClearRecordingAsync(System.Threading.CancellationToken)">
+            <summary>
+            Clears the recording file. Useful for starting a fresh recording session.
+            </summary>
+        </member>
+        <member name="T:CarApp.Obd.ReplayObdTransport">
+             <summary>
+             Transport that replays recorded OBD responses from a JSON Lines file.
+             Enables development and testing without physical OBD hardware.
+            
+             For repeated commands (e.g., polling RPM with "010C"), responses are returned
+             sequentially in the order they were recorded, then the queue wraps around.
+            
+             Thread-safe access to response queues using locks.
+             </summary>
+        </member>
+        <member name="P:CarApp.Obd.ReplayObdTransport.LogFilePath">
+            <summary>
+            Path to the replay file.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ReplayObdTransport.LoadRecordingAsync(System.Threading.CancellationToken)">
+            <summary>
+            Loads the recording file and builds response queues.
+            Safe to call multiple times; only loads once.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ReplayObdTransport.GetAvailableCommands">
+            <summary>
+            Gets all unique commands available in the loaded recording.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ReplayObdTransport.GetResponseCount(System.String)">
+            <summary>
+            Gets the count of recorded responses for a specific command.
+            </summary>
+        </member>
+        <member name="M:CarApp.Obd.ReplayObdTransport.ResetPlayback">
+            <summary>
+            Resets all queues to their original state (start from beginning).
+            </summary>
+        </member>
+        <member name="T:CarApp.Services.MockBleObdClient">
+            <summary>
+            Mock BLE OBD client for development and testing.
+            Simulates realistic ELM327 adapter responses.
+            Replace this with your real BLE implementation for production.
+            </summary>
+        </member>
+        <member name="T:CarApp.Services.ObdModeManager">
+            <summary>
+            Manages the current OBD transport mode and creates transport instances.
+            Allows runtime switching between Real, Recording, and Replay modes.
+            </summary>
+        </member>
+        <member name="P:CarApp.Services.ObdModeManager.CurrentMode">
+            <summary>
+            Gets or sets the current transport mode.
+            </summary>
+        </member>
+        <member name="P:CarApp.Services.ObdModeManager.LogFilePath">
+            <summary>
+            Path to the recording/replay file.
+            </summary>
+        </member>
+        <member name="M:CarApp.Services.ObdModeManager.CreateTransport(System.IServiceProvider)">
+            <summary>
+            Creates a new transport instance based on the current mode.
+            </summary>
+        </member>
+        <member name="M:CarApp.Services.ObdModeManager.LoadFromPreferences">
+            <summary>
+            Loads the mode from persisted preferences.
+            </summary>
+        </member>
+        <member name="T:CarApp.Services.SampleDataService">
+            <summary>
+            Copies sample recording data to app data directory on first run.
+            This ensures replay mode works out of the box for demo purposes.
+            </summary>
+        </member>
+        <member name="M:CarApp.Services.SampleDataService.InitializeAsync">
+            <summary>
+            Initializes sample data if not already done.
+            Should be called at app startup.
+            </summary>
+        </member>
+        <member name="T:CarApp.Resource">
+            <summary>
+            Android Resource Designer class.
+            Exposes the Android Resource designer assembly into the project Namespace.
+            </summary>
+        </member>
+    </members>
+</doc>
